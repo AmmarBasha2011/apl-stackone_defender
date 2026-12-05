@@ -1,0 +1,268 @@
+"""مولّد تلقائياً — مكتبة stackone_defender لـ APL.
+
+مكتبة stackone_defender للغة APL.
+
+كل الأسماء وُلّدت آلياً من معرّفات الحزمة الحقيقية stackone_defender، وتُرجم كل اسم إلى مسار
+Python كامل. كل عنصر يشير إلى كائن Python حقيقي في الحزمة.
+"""
+
+import re
+
+STACKONE_DEFENDER_FUNCS = {
+    "ستاكون_ديفيندير_أنواع_باتيرن_ديفينيتيون": "stackone_defender.types.PatternDefinition",
+    "ستاكون_ديفيندير_أنواع_باتيرن_طابق": "stackone_defender.types.PatternMatch",
+    "ستاكون_ديفيندير_أنواع_برومبت_ديفينس_إعداد": "stackone_defender.types.PromptDefenseConfig",
+    "ستاكون_ديفيندير_أنواع_بيانات_باونداري": "stackone_defender.types.DataBoundary",
+    "ستاكون_ديفيندير_أنواع_ترافيرسال_إعداد": "stackone_defender.types.TraversalConfig",
+    "ستاكون_ديفيندير_أنواع_تير_1_نتيجة": "stackone_defender.types.Tier1Result",
+    "ستاكون_ديفيندير_أنواع_تير_2_إحصاءات": "stackone_defender.types.Tier2Stats",
+    "ستاكون_ديفيندير_أنواع_تير_2_إعداد": "stackone_defender.types.Tier2Config",
+    "ستاكون_ديفيندير_أنواع_تير_2_نتيجة": "stackone_defender.types.Tier2Result",
+    "ستاكون_ديفيندير_أنواع_تير_3_بروفيدير": "stackone_defender.types.Tier3Provider",
+    "ستاكون_ديفيندير_أنواع_تير_3_بروفيدير_كلاسيفي": "stackone_defender.types.Tier3Provider.classify",
+    "ستاكون_ديفيندير_أنواع_تير_3_توكين_وساج": "stackone_defender.types.Tier3TokenUsage",
+    "ستاكون_ديفيندير_أنواع_تير_3_ديسيسيون_تير_1": "stackone_defender.types.Tier3DecisionTier1",
+    "ستاكون_ديفيندير_أنواع_تير_3_ديسيسيون_تير_2": "stackone_defender.types.Tier3DecisionTier2",
+    "ستاكون_ديفيندير_أنواع_تير_3_ديسيسيون_ران": "stackone_defender.types.Tier3DecisionRan",
+    "ستاكون_ديفيندير_أنواع_تير_3_ديسيسيون_نوت_ران": "stackone_defender.types.Tier3DecisionNotRan",
+    "ستاكون_ديفيندير_أنواع_تير_3_ديسيسيون_ينبوت": "stackone_defender.types.Tier3DecisionInput",
+    "ستاكون_ديفيندير_أنواع_تير_3_سكيب": "stackone_defender.types.Tier3Skip",
+    "ستاكون_ديفيندير_أنواع_تير_3_فيرديكت": "stackone_defender.types.Tier3Verdict",
+    "ستاكون_ديفيندير_أنواع_تير_3_مقطع_ريف": "stackone_defender.types.Tier3ChunkRef",
+    "ستاكون_ديفيندير_أنواع_تير_3_مقطع_سوماري": "stackone_defender.types.Tier3ChunkSummary",
+    "ستاكون_ديفيندير_أنواع_تير_3_يسكالاتيون_باند": "stackone_defender.types.Tier3EscalationBand",
+    "ستاكون_ديفيندير_أنواع_تير_3_يفينت": "stackone_defender.types.Tier3Event",
+    "ستاكون_ديفيندير_أنواع_حجم_ميتريكس": "stackone_defender.types.SizeMetrics",
+    "ستاكون_ديفيندير_أنواع_ديفينس_نتيجة": "stackone_defender.types.DefenseResult",
+    "ستاكون_ديفيندير_أنواع_ريسكي_فيلد_إعداد": "stackone_defender.types.RiskyFieldConfig",
+    "ستاكون_ديفيندير_أنواع_سانيتيزاتيون_كونتيكست": "stackone_defender.types.SanitizationContext",
+    "ستاكون_ديفيندير_أنواع_سانيتيزاتيون_ميتاداتا": "stackone_defender.types.SanitizationMetadata",
+    "ستاكون_ديفيندير_أنواع_سانيتيزاتيون_نتيجة": "stackone_defender.types.SanitizationResult",
+    "ستاكون_ديفيندير_أنواع_ستروكتورال_علم": "stackone_defender.types.StructuralFlag",
+    "ستاكون_ديفيندير_أنواع_فاس_تيمينجس": "stackone_defender.types.PhaseTimings",
+    "ستاكون_ديفيندير_أنواع_فيلد_سانيتيزاتيون_نتيجة": "stackone_defender.types.FieldSanitizationResult",
+    "ستاكون_ديفيندير_أنواع_كومولاتيف_ريسك_تراكير": "stackone_defender.types.CumulativeRiskTracker",
+    "ستاكون_ديفيندير_أنواع_مولتيهيد_إعداد": "stackone_defender.types.MultiheadConfig",
+    "ستاكون_ديفيندير_إعداد_إنشاء_إعداد": "stackone_defender.config.create_config",
+    "ستاكون_ديفيندير_سانيتيزيرس_رول_ستريبير_جد_رول_ماركيرس": "stackone_defender.sanitizers.role_stripper.find_role_markers",
+    "ستاكون_ديفيندير_سانيتيزيرس_رول_ستريبير_ستريب_رول_ماركيرس": "stackone_defender.sanitizers.role_stripper.strip_role_markers",
+    "ستاكون_ديفيندير_سانيتيزيرس_رول_ستريبير_يحتوي_رول_ماركيرس": "stackone_defender.sanitizers.role_stripper.contains_role_markers",
+    "ستاكون_ديفيندير_سانيتيزيرس_ليت_نورماليزير_نورماليز_ليت_سبيك": "stackone_defender.sanitizers.leet_normalizer.normalize_leet_speak",
+    "ستاكون_ديفيندير_سانيتيزيرس_نورماليزير_اربط_سطر_قسّم_كلمات": "stackone_defender.sanitizers.normalizer.join_line_split_words",
+    "ستاكون_ديفيندير_سانيتيزيرس_نورماليزير_اطوِ_سباسيد_ليتيرس": "stackone_defender.sanitizers.normalizer.collapse_spaced_letters",
+    "ستاكون_ديفيندير_سانيتيزيرس_نورماليزير_اناليز_سوسبيسياوس_ونيكود": "stackone_defender.sanitizers.normalizer.analyze_suspicious_unicode",
+    "ستاكون_ديفيندير_سانيتيزيرس_نورماليزير_ستريب_كومبينينج_ماركس": "stackone_defender.sanitizers.normalizer.strip_combining_marks",
+    "ستاكون_ديفيندير_سانيتيزيرس_نورماليزير_سوسبيسياوس_ونيكود_اناليسيس": "stackone_defender.sanitizers.normalizer.SuspiciousUnicodeAnalysis",
+    "ستاكون_ديفيندير_سانيتيزيرس_نورماليزير_فولد_كونفوسابليس": "stackone_defender.sanitizers.normalizer.fold_confusables",
+    "ستاكون_ديفيندير_سانيتيزيرس_نورماليزير_قسّم_جوينيد_كلمة_أزواج": "stackone_defender.sanitizers.normalizer.split_joined_word_pairs",
+    "ستاكون_ديفيندير_سانيتيزيرس_نورماليزير_نورماليز_فور_ديتيكتيون": "stackone_defender.sanitizers.normalizer.normalize_for_detection",
+    "ستاكون_ديفيندير_سانيتيزيرس_نورماليزير_نورماليز_كلمة_سيباراتورس": "stackone_defender.sanitizers.normalizer.normalize_word_separators",
+    "ستاكون_ديفيندير_سانيتيزيرس_نورماليزير_نورماليز_ونيكود": "stackone_defender.sanitizers.normalizer.normalize_unicode",
+    "ستاكون_ديفيندير_سانيتيزيرس_نورماليزير_نورماليز_وهيتيسباك": "stackone_defender.sanitizers.normalizer.normalize_whitespace",
+    "ستاكون_ديفيندير_سانيتيزيرس_نورماليزير_يحتوي_سوسبيسياوس_ونيكود": "stackone_defender.sanitizers.normalizer.contains_suspicious_unicode",
+    "ستاكون_ديفيندير_سانيتيزيرس_ينكودينج_ديتيكتور_ديتيكت_ينكودينج": "stackone_defender.sanitizers.encoding_detector.detect_encoding",
+    "ستاكون_ديفيندير_سانيتيزيرس_ينكودينج_ديتيكتور_ديكود_كل_ليفيلس": "stackone_defender.sanitizers.encoding_detector.decode_all_levels",
+    "ستاكون_ديفيندير_سانيتيزيرس_ينكودينج_ديتيكتور_ديكود_كل_ينكودينج": "stackone_defender.sanitizers.encoding_detector.decode_all_encoding",
+    "ستاكون_ديفيندير_سانيتيزيرس_ينكودينج_ديتيكتور_ريداكت_كل_ينكودينج": "stackone_defender.sanitizers.encoding_detector.redact_all_encoding",
+    "ستاكون_ديفيندير_سانيتيزيرس_ينكودينج_ديتيكتور_يحتوي_سوسبيسياوس_ينكودينج": "stackone_defender.sanitizers.encoding_detector.contains_suspicious_encoding",
+    "ستاكون_ديفيندير_سانيتيزيرس_ينكودينج_ديتيكتور_يحتوي_سوسبيسياوس_ينكودينج_ديب": "stackone_defender.sanitizers.encoding_detector.contains_suspicious_encoding_deep",
+    "ستاكون_ديفيندير_سانيتيزيرس_ينكودينج_ديتيكتور_يحتوي_ينكوديد_كونتينت": "stackone_defender.sanitizers.encoding_detector.contains_encoded_content",
+    "ستاكون_ديفيندير_سانيتيزيرس_ينكودينج_ديتيكتور_ينكودينج_ديتيكتيون": "stackone_defender.sanitizers.encoding_detector.EncodingDetection",
+    "ستاكون_ديفيندير_سانيتيزيرس_ينكودينج_ديتيكتور_ينكودينج_ديتيكتيون_نتيجة": "stackone_defender.sanitizers.encoding_detector.EncodingDetectionResult",
+    "ستاكون_ديفيندير_سف_بريبروسيس_أسقط_ديسيسيون": "stackone_defender.sfe.preprocess.DropDecision",
+    "ستاكون_ديفيندير_سف_بريبروسيس_جلب_افتراضي_بريديكتور": "stackone_defender.sfe.preprocess.get_default_predictor",
+    "ستاكون_ديفيندير_سف_بريبروسيس_جلب_افتراضي_سف_موديل_مسار": "stackone_defender.sfe.preprocess.get_default_sfe_model_path",
+    "ستاكون_ديفيندير_سف_بريبروسيس_سف_بريبروسيس": "stackone_defender.sfe.preprocess.sfe_preprocess",
+    "ستاكون_ديفيندير_سف_بريبروسيس_سف_بريبروسيس_نتيجة": "stackone_defender.sfe.preprocess.SfePreprocessResult",
+    "ستاكون_ديفيندير_سف_بريبروسيس_سف_بريديكتور": "stackone_defender.sfe.preprocess.SfePredictor",
+    "ستاكون_ديفيندير_سف_بريبروسيس_سف_بريديكتور_بريديكت": "stackone_defender.sfe.preprocess.SfePredictor.predict",
+    "ستاكون_ديفيندير_سف_بريبروسيس_سف_بريديكتور_بريديكت_باتش": "stackone_defender.sfe.preprocess.SfePredictor.predict_batch",
+    "ستاكون_ديفيندير_كلاسيفيرس_باتيرن_ديتيكتور_إنشاء_باتيرن_ديتيكتور": "stackone_defender.classifiers.pattern_detector.create_pattern_detector",
+    "ستاكون_ديفيندير_كلاسيفيرس_باتيرن_ديتيكتور_باتيرن_ديتيكتور": "stackone_defender.classifiers.pattern_detector.PatternDetector",
+    "ستاكون_ديفيندير_كلاسيفيرس_باتيرن_ديتيكتور_باتيرن_ديتيكتور_أضف_باتيرن": "stackone_defender.classifiers.pattern_detector.PatternDetector.add_pattern",
+    "ستاكون_ديفيندير_كلاسيفيرس_باتيرن_ديتيكتور_باتيرن_ديتيكتور_اناليز": "stackone_defender.classifiers.pattern_detector.PatternDetector.analyze",
+    "ستاكون_ديفيندير_كلاسيفيرس_باتيرن_ديتيكتور_باتيرن_ديتيكتور_جلب_باتيرنس": "stackone_defender.classifiers.pattern_detector.PatternDetector.get_patterns",
+    "ستاكون_ديفيندير_كلاسيفيرس_باتيرن_ديتيكتور_تير_1_اناليسيس_انسخ": "stackone_defender.classifiers.pattern_detector.tier1_analysis_copy",
+    "ستاكون_ديفيندير_كلاسيفيرس_باتيرنس_جلب_باتيرنس_حسب_سيفيريتي": "stackone_defender.classifiers.patterns.get_patterns_by_severity",
+    "ستاكون_ديفيندير_كلاسيفيرس_باتيرنس_جلب_باتيرنس_حسب_كاتيجوري": "stackone_defender.classifiers.patterns.get_patterns_by_category",
+    "ستاكون_ديفيندير_كلاسيفيرس_باتيرنس_يحتوي_صفّي_كيوردس": "stackone_defender.classifiers.patterns.contains_filter_keywords",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_2_كلاسيفير_إنشاء_تير_2_كلاسيفير": "stackone_defender.classifiers.tier2_classifier.create_tier2_classifier",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_2_كلاسيفير_تير_2_كلاسيفير": "stackone_defender.classifiers.tier2_classifier.Tier2Classifier",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_2_كلاسيفير_تير_2_كلاسيفير_بريبار_تشونكس": "stackone_defender.classifiers.tier2_classifier.Tier2Classifier.prepare_chunks",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_2_كلاسيفير_تير_2_كلاسيفير_جلب_إعداد": "stackone_defender.classifiers.tier2_classifier.Tier2Classifier.get_config",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_2_كلاسيفير_تير_2_كلاسيفير_جلب_تيمبيراتور": "stackone_defender.classifiers.tier2_classifier.Tier2Classifier.get_temperature",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_2_كلاسيفير_تير_2_كلاسيفير_جلب_ريسك_ليفيل": "stackone_defender.classifiers.tier2_classifier.Tier2Classifier.get_risk_level",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_2_كلاسيفير_تير_2_كلاسيفير_جلب_مولتيهيد_إعداد": "stackone_defender.classifiers.tier2_classifier.Tier2Classifier.get_multihead_config",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_2_كلاسيفير_تير_2_كلاسيفير_كلاسيفي": "stackone_defender.classifiers.tier2_classifier.Tier2Classifier.classify",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_2_كلاسيفير_تير_2_كلاسيفير_كلاسيفي_باتش": "stackone_defender.classifiers.tier2_classifier.Tier2Classifier.classify_batch",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_2_كلاسيفير_تير_2_كلاسيفير_كلاسيفي_تشونكس_باتش": "stackone_defender.classifiers.tier2_classifier.Tier2Classifier.classify_chunks_batch",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_2_كلاسيفير_تير_2_كلاسيفير_كلاسيفي_تشونكس_باتش_زوج": "stackone_defender.classifiers.tier2_classifier.Tier2Classifier.classify_chunks_batch_pair",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_2_كلاسيفير_تير_2_كلاسيفير_كلاسيفي_حسب_تشونكس": "stackone_defender.classifiers.tier2_classifier.Tier2Classifier.classify_by_chunks",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_2_كلاسيفير_تير_2_كلاسيفير_كلاسيفي_حسب_سينتينك": "stackone_defender.classifiers.tier2_classifier.Tier2Classifier.classify_by_sentence",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_2_كلاسيفير_تير_2_كلاسيفير_نورماليز": "stackone_defender.classifiers.tier2_classifier.Tier2Classifier.normalize",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_2_كلاسيفير_تير_2_كلاسيفير_هل_ريدي": "stackone_defender.classifiers.tier2_classifier.Tier2Classifier.is_ready",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_2_كلاسيفير_تير_2_كلاسيفير_هل_مولتيهيد": "stackone_defender.classifiers.tier2_classifier.Tier2Classifier.is_multihead",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_2_كلاسيفير_تير_2_كلاسيفير_هل_ينجيكتيون": "stackone_defender.classifiers.tier2_classifier.Tier2Classifier.is_injection",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_2_كلاسيفير_تير_2_كلاسيفير_وارموب": "stackone_defender.classifiers.tier2_classifier.Tier2Classifier.warmup",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_2_كلاسيفير_عدد_كلمة_بيسيس": "stackone_defender.classifiers.tier2_classifier.count_word_pieces",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_2_كلاسيفير_نورماليز_فور_كلاسيفيكاتيون": "stackone_defender.classifiers.tier2_classifier.normalize_for_classification",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_3_لم_بروفيدير_إنشاء_لم_تير_3_بروفيدير": "stackone_defender.classifiers.tier3_llm_provider.create_llm_tier3_provider",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_3_لم_بروفيدير_بارس_فيرديكت_جسون": "stackone_defender.classifiers.tier3_llm_provider.parse_verdict_json",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_3_لم_بروفيدير_برومبت_ينبوت": "stackone_defender.classifiers.tier3_llm_provider.PromptInput",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_3_لم_بروفيدير_بويلد_تير_3_ميساجيس": "stackone_defender.classifiers.tier3_llm_provider.build_tier3_messages",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_3_لم_بروفيدير_تير_3_برومبت_تيمبلات": "stackone_defender.classifiers.tier3_llm_provider.Tier3PromptTemplate",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_3_لم_بروفيدير_سانيتيز_تول_اسم": "stackone_defender.classifiers.tier3_llm_provider.sanitize_tool_name",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_3_لم_بروفيدير_فاليدات_برومبت_تيمبلات": "stackone_defender.classifiers.tier3_llm_provider.validate_prompt_template",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_3_لم_بروفيدير_لم_تير_3_بروفيدير": "stackone_defender.classifiers.tier3_llm_provider.LlmTier3Provider",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_3_لم_بروفيدير_لم_تير_3_بروفيدير_كلاسيفي": "stackone_defender.classifiers.tier3_llm_provider.LlmTier3Provider.classify",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_3_لم_بروفيدير_لم_كومبليتيون_ريكويست": "stackone_defender.classifiers.tier3_llm_provider.LlmCompletionRequest",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_3_لم_بروفيدير_نيوتراليز_ماركيرس": "stackone_defender.classifiers.tier3_llm_provider.neutralize_markers",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_3_وبيني_كومباتيبل_إنشاء_وبيني_كومباتيبل_تير_3_بروفيدير": "stackone_defender.classifiers.tier3_openai_compatible.create_openai_compatible_tier3_provider",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_3_ورتشيستراتور_جلب_افتراضي_تير_3_بروفيدير": "stackone_defender.classifiers.tier3_orchestrator.get_default_tier3_provider",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_3_ورتشيستراتور_ضبط_افتراضي_تير_3_بروفيدير": "stackone_defender.classifiers.tier3_orchestrator.set_default_tier3_provider",
+    "ستاكون_ديفيندير_كلاسيفيرس_ونكس_كلاسيفير_باتش_توكين_إحصاءات": "stackone_defender.classifiers.onnx_classifier.BatchTokenStats",
+    "ستاكون_ديفيندير_كلاسيفيرس_ونكس_كلاسيفير_جلب_افتراضي_موديل_مسار": "stackone_defender.classifiers.onnx_classifier.get_default_model_path",
+    "ستاكون_ديفيندير_كلاسيفيرس_ونكس_كلاسيفير_ونكس_كلاسيفير": "stackone_defender.classifiers.onnx_classifier.OnnxClassifier",
+    "ستاكون_ديفيندير_كلاسيفيرس_ونكس_كلاسيفير_ونكس_كلاسيفير_جلب_أقصى_طول": "stackone_defender.classifiers.onnx_classifier.OnnxClassifier.get_max_length",
+    "ستاكون_ديفيندير_كلاسيفيرس_ونكس_كلاسيفير_ونكس_كلاسيفير_جلب_اوتبوت_نمط": "stackone_defender.classifiers.onnx_classifier.OnnxClassifier.get_output_mode",
+    "ستاكون_ديفيندير_كلاسيفيرس_ونكس_كلاسيفير_ونكس_كلاسيفير_جلب_تيمبيراتور": "stackone_defender.classifiers.onnx_classifier.OnnxClassifier.get_temperature",
+    "ستاكون_ديفيندير_كلاسيفيرس_ونكس_كلاسيفير_ونكس_كلاسيفير_حمّل_موديل": "stackone_defender.classifiers.onnx_classifier.OnnxClassifier.load_model",
+    "ستاكون_ديفيندير_كلاسيفيرس_ونكس_كلاسيفير_ونكس_كلاسيفير_عدد_توكينس": "stackone_defender.classifiers.onnx_classifier.OnnxClassifier.count_tokens",
+    "ستاكون_ديفيندير_كلاسيفيرس_ونكس_كلاسيفير_ونكس_كلاسيفير_كلاسيفي": "stackone_defender.classifiers.onnx_classifier.OnnxClassifier.classify",
+    "ستاكون_ديفيندير_كلاسيفيرس_ونكس_كلاسيفير_ونكس_كلاسيفير_كلاسيفي_باتش": "stackone_defender.classifiers.onnx_classifier.OnnxClassifier.classify_batch",
+    "ستاكون_ديفيندير_كلاسيفيرس_ونكس_كلاسيفير_ونكس_كلاسيفير_كلاسيفي_باتش_زوج": "stackone_defender.classifiers.onnx_classifier.OnnxClassifier.classify_batch_pair",
+    "ستاكون_ديفيندير_كلاسيفيرس_ونكس_كلاسيفير_ونكس_كلاسيفير_كلاسيفي_زوج": "stackone_defender.classifiers.onnx_classifier.OnnxClassifier.classify_pair",
+    "ستاكون_ديفيندير_كلاسيفيرس_ونكس_كلاسيفير_ونكس_كلاسيفير_هل_لوديد": "stackone_defender.classifiers.onnx_classifier.OnnxClassifier.is_loaded",
+    "ستاكون_ديفيندير_كلاسيفيرس_ونكس_كلاسيفير_ونكس_كلاسيفير_وارموب": "stackone_defender.classifiers.onnx_classifier.OnnxClassifier.warmup",
+    "ستاكون_ديفيندير_كور_برومبت_ديفينس_إنشاء_برومبت_ديفينس": "stackone_defender.core.prompt_defense.create_prompt_defense",
+    "ستاكون_ديفيندير_كور_برومبت_ديفينس_برومبت_ديفينس": "stackone_defender.core.prompt_defense.PromptDefense",
+    "ستاكون_ديفيندير_كور_برومبت_ديفينس_برومبت_ديفينس_اناليز": "stackone_defender.core.prompt_defense.PromptDefense.analyze",
+    "ستاكون_ديفيندير_كور_برومبت_ديفينس_برومبت_ديفينس_جلب_إعداد": "stackone_defender.core.prompt_defense.PromptDefense.get_config",
+    "ستاكون_ديفيندير_كور_برومبت_ديفينس_برومبت_ديفينس_ديفيند_تول_ريسولتس": "stackone_defender.core.prompt_defense.PromptDefense.defend_tool_results",
+    "ستاكون_ديفيندير_كور_برومبت_ديفينس_برومبت_ديفينس_ديفيند_تول_ريسولتس_اسينك": "stackone_defender.core.prompt_defense.PromptDefense.defend_tool_results_async",
+    "ستاكون_ديفيندير_كور_برومبت_ديفينس_برومبت_ديفينس_ديفيند_تول_نتيجة": "stackone_defender.core.prompt_defense.PromptDefense.defend_tool_result",
+    "ستاكون_ديفيندير_كور_برومبت_ديفينس_برومبت_ديفينس_ديفيند_تول_نتيجة_اسينك": "stackone_defender.core.prompt_defense.PromptDefense.defend_tool_result_async",
+    "ستاكون_ديفيندير_كور_برومبت_ديفينس_برومبت_ديفينس_هل_تير_2_ريدي": "stackone_defender.core.prompt_defense.PromptDefense.is_tier2_ready",
+    "ستاكون_ديفيندير_كور_برومبت_ديفينس_برومبت_ديفينس_وارموب_تير_2": "stackone_defender.core.prompt_defense.PromptDefense.warmup_tier2",
+    "ستاكون_ديفيندير_كور_تول_نتيجة_سانيتيزير_إنشاء_تول_نتيجة_سانيتيزير": "stackone_defender.core.tool_result_sanitizer.create_tool_result_sanitizer",
+    "ستاكون_ديفيندير_كور_تول_نتيجة_سانيتيزير_تول_نتيجة_سانيتيزير": "stackone_defender.core.tool_result_sanitizer.ToolResultSanitizer",
+    "ستاكون_ديفيندير_كور_تول_نتيجة_سانيتيزير_تول_نتيجة_سانيتيزير_سانيتيز": "stackone_defender.core.tool_result_sanitizer.ToolResultSanitizer.sanitize",
+    "ستاكون_ديفيندير_كور_تول_نتيجة_سانيتيزير_سانيتيز_تول_نتيجة": "stackone_defender.core.tool_result_sanitizer.sanitize_tool_result",
+    "ستاكون_ديفيندير_كور_تير_3_بوليسي_استدعاء_اوتكوم": "stackone_defender.core.tier3_policy.CallOutcome",
+    "ستاكون_ديفيندير_كور_تير_3_بوليسي_تير_3_بوليسي": "stackone_defender.core.tier3_policy.Tier3Policy",
+    "ستاكون_ديفيندير_كور_تير_3_بوليسي_تير_3_بوليسي_استدعاء": "stackone_defender.core.tier3_policy.Tier3Policy.call",
+    "ستاكون_ديفيندير_كور_تير_3_بوليسي_تير_3_بوليسي_شغّل_ديسيد": "stackone_defender.core.tier3_policy.Tier3Policy.run_decide",
+    "ستاكون_ديفيندير_كور_تير_3_بوليسي_تير_3_بوليسي_فاليدات": "stackone_defender.core.tier3_policy.Tier3Policy.validate",
+    "ستاكون_ديفيندير_كور_تير_3_بوليسي_تير_3_بوليسي_هل_بلوك": "stackone_defender.core.tier3_policy.Tier3Policy.is_block",
+    "ستاكون_ديفيندير_كور_تير_3_بوليسي_تير_3_بوليسي_وارن_يف_ريسكي_وفيريد": "stackone_defender.core.tier3_policy.Tier3Policy.warn_if_risky_override",
+    "ستاكون_ديفيندير_كور_تير_3_بوليسي_تير_3_بوليسي_وفيريد_بيرميتيد": "stackone_defender.core.tier3_policy.Tier3Policy.override_permitted",
+    "ستاكون_ديفيندير_كور_تير_3_بوليسي_تير_3_بوليسي_يميت": "stackone_defender.core.tier3_policy.Tier3Policy.emit",
+    "ستاكون_ديفيندير_كور_تير_3_ينبوت_ديكود_فور_ريفيو": "stackone_defender.core.tier3_input.decode_for_review",
+    "ستاكون_ديفيندير_كور_تير_3_ينبوت_سبريد_وردير": "stackone_defender.core.tier3_input.spread_order",
+    "ستاكون_ديفيندير_كور_تير_3_ينبوت_فورمات_ريكوردس_فور_تير_3": "stackone_defender.core.tier3_input.format_records_for_tier3",
+    "ستاكون_ديفيندير_كور_تير_3_ينبوت_كونتينت_بودجيت": "stackone_defender.core.tier3_input.content_budget",
+    "ستاكون_ديفيندير_كور_تير_3_ينبوت_مقطع_تير_3_ينبوت": "stackone_defender.core.tier3_input.chunk_tier3_input",
+    "ستاكون_ديفيندير_كور_تير_3_ينبوت_مقطع_وفيرلاب": "stackone_defender.core.tier3_input.chunk_overlap",
+    "ستاكون_ديفيندير_كور_سينتينك_كلينير_كلين_هيغ_ريسك_كونتينت": "stackone_defender.core.sentence_cleaner.clean_high_risk_content",
+    "ستاكون_ديفيندير_وتيلس_باونداري_جينيرات_باونداري_ينستروكتيونس": "stackone_defender.utils.boundary.generate_boundary_instructions",
+    "ستاكون_ديفيندير_وتيلس_باونداري_جينيرات_بيانات_باونداري": "stackone_defender.utils.boundary.generate_data_boundary",
+    "ستاكون_ديفيندير_وتيلس_باونداري_جينيرات_كسمل_باونداري": "stackone_defender.utils.boundary.generate_xml_boundary",
+    "ستاكون_ديفيندير_وتيلس_باونداري_ستريب_باونداري_باتيرنس": "stackone_defender.utils.boundary.strip_boundary_patterns",
+    "ستاكون_ديفيندير_وتيلس_باونداري_وراب_ويث_باونداري": "stackone_defender.utils.boundary.wrap_with_boundary",
+    "ستاكون_ديفيندير_وتيلس_باونداري_يحتوي_باونداري_باتيرنس": "stackone_defender.utils.boundary.contains_boundary_patterns",
+    "ستاكون_ديفيندير_وتيلس_ريداكت_ديسكريب_خطأ": "stackone_defender.utils.redact.describe_error",
+    "ستاكون_ديفيندير_وتيلس_ريداكت_ريداكت_خطأ_نص": "stackone_defender.utils.redact.redact_error_text",
+    "ستاكون_ديفيندير_وتيلس_ستروكتور_إنشاء_حجم_ميتريكس": "stackone_defender.utils.structure.create_size_metrics",
+    "ستاكون_ديفيندير_وتيلس_ستروكتور_جلب_ورابيد_بيانات": "stackone_defender.utils.structure.get_wrapped_data",
+    "ستاكون_ديفيندير_وتيلس_ستروكتور_حدّث_حجم_ميتريكس": "stackone_defender.utils.structure.update_size_metrics",
+    "ستاكون_ديفيندير_وتيلس_ستروكتور_ديتيكت_ستروكتور_نوع": "stackone_defender.utils.structure.detect_structure_type",
+    "ستاكون_ديفيندير_وتيلس_ستروكتور_شاولد_كونتينوي_ترافيرسال": "stackone_defender.utils.structure.should_continue_traversal",
+    "ستاكون_ديفيندير_وتيلس_ستروكتور_هل_باجيناتيد_ريسبونس": "stackone_defender.utils.structure.is_paginated_response",
+    "ستاكون_ديفيندير_وتيلس_ستروكتور_هل_بلين_وبجيكت": "stackone_defender.utils.structure.is_plain_object",
+    "ستاكون_ديفيندير_وتيلس_ستروكتور_يستيمات_حجم": "stackone_defender.utils.structure.estimate_size",
+    "ستاكون_ديفيندير_وتيلس_فيلد_ديتيكتيون_جلب_تول_وفيريد_فيلدس": "stackone_defender.utils.field_detection.get_tool_override_fields",
+    "ستاكون_ديفيندير_وتيلس_فيلد_ديتيكتيون_مطابقات_ويلدكارد": "stackone_defender.utils.field_detection.matches_wildcard",
+    "ستاكون_ديفيندير_وتيلس_فيلد_ديتيكتيون_هل_ريسكي_فيلد": "stackone_defender.utils.field_detection.is_risky_field",
+    "ستاكون_ديفيندير_وتيلس_لفس_اسيرت_نوت_لفس_بوينتير": "stackone_defender.utils.lfs.assert_not_lfs_pointer",
+    "ستاكون_ديفيندير_وتيلس_لفس_هل_لفس_بوينتير": "stackone_defender.utils.lfs.is_lfs_pointer",
+    "ستاكون_ديفيندير_وتيلس_نص_إلى_وتف_16": "stackone_defender.utils.text.to_utf16",
+    "ستاكون_ديفيندير_وتيلس_نص_ترونكات": "stackone_defender.utils.text.truncate",
+    "ستاكون_ديفيندير_وتيلس_نص_جس_تريم": "stackone_defender.utils.text.js_trim",
+    "ستاكون_ديفيندير_وتيلس_نص_جس_تيبيوف": "stackone_defender.utils.text.js_typeof",
+    "ستاكون_ديفيندير_وتيلس_نص_ساف_بدء": "stackone_defender.utils.text.safe_start",
+    "ستاكون_ديفيندير_وتيلس_نص_ساف_نهاية": "stackone_defender.utils.text.safe_end",
+    "ستاكون_ديفيندير_وتيلس_نص_فراس_مفتاح": "stackone_defender.utils.text.phrase_key",
+    "ستاكون_ديفيندير_وتيلس_نص_فروم_وتف_16": "stackone_defender.utils.text.from_utf16",
+    "ستاكون_ديفيندير_وتيلس_نص_وتف_16_طول": "stackone_defender.utils.text.utf16_len",
+}
+
+STACKONE_DEFENDER_CONSTS = {
+    "ستاكون_ديفيندير_TIER3_برومبت_فيرسيون": "stackone_defender.TIER3_PROMPT_VERSION",
+    "ستاكون_ديفيندير_إعداد_MAX_ترافيرسال_DEPTH": "stackone_defender.config.MAX_TRAVERSAL_DEPTH",
+    "ستاكون_ديفيندير_إعداد_افتراضي_MAX_FIELD_اناليسيس_طول": "stackone_defender.config.DEFAULT_MAX_FIELD_ANALYSIS_LENGTH",
+    "ستاكون_ديفيندير_سف_بريبروسيس_MAX_ترافيرسال_DEPTH": "stackone_defender.sfe.preprocess.MAX_TRAVERSAL_DEPTH",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_3_لم_بروفيدير_JS_CF": "stackone_defender.classifiers.tier3_llm_provider.JS_CF",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_3_لم_بروفيدير_JS_WS": "stackone_defender.classifiers.tier3_llm_provider.JS_WS",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_3_لم_بروفيدير_TIER3_برومبت_فيرسيون": "stackone_defender.classifiers.tier3_llm_provider.TIER3_PROMPT_VERSION",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_3_لم_بروفيدير_جينيريك_LLM_بروفيدير_ATTR": "stackone_defender.classifiers.tier3_llm_provider.GENERIC_LLM_PROVIDER_ATTR",
+    "ستاكون_ديفيندير_كلاسيفيرس_تير_3_وبيني_كومباتيبل_JS_WS": "stackone_defender.classifiers.tier3_openai_compatible.JS_WS",
+    "ستاكون_ديفيندير_كور_برومبت_ديفينس_MAX_ترافيرسال_DEPTH": "stackone_defender.core.prompt_defense.MAX_TRAVERSAL_DEPTH",
+    "ستاكون_ديفيندير_كور_برومبت_ديفينس_افتراضي_MAX_FIELD_اناليسيس_طول": "stackone_defender.core.prompt_defense.DEFAULT_MAX_FIELD_ANALYSIS_LENGTH",
+    "ستاكون_ديفيندير_كور_برومبت_ديفينس_افتراضي_MAX_تشونكس": "stackone_defender.core.prompt_defense.DEFAULT_MAX_CHUNKS",
+    "ستاكون_ديفيندير_كور_تول_نتيجة_سانيتيزير_افتراضي_MAX_FIELD_اناليسيس_طول": "stackone_defender.core.tool_result_sanitizer.DEFAULT_MAX_FIELD_ANALYSIS_LENGTH",
+    "ستاكون_ديفيندير_كور_تير_3_بوليسي_SLOT_سيلينج_عامل": "stackone_defender.core.tier3_policy.SLOT_CEILING_FACTOR",
+    "ستاكون_ديفيندير_كور_تير_3_بوليسي_جينيريك_LLM_بروفيدير_ATTR": "stackone_defender.core.tier3_policy.GENERIC_LLM_PROVIDER_ATTR",
+    "ستاكون_ديفيندير_كور_تير_3_بوليسي_فيلور_ستريك_WARN": "stackone_defender.core.tier3_policy.FAILURE_STREAK_WARN",
+    "ستاكون_ديفيندير_كور_تير_3_ينبوت_ARRAY_سوماري_ثريشولد": "stackone_defender.core.tier3_input.ARRAY_SUMMARY_THRESHOLD",
+    "ستاكون_ديفيندير_كور_تير_3_ينبوت_CHUNK_وفيرلاب_CHARS": "stackone_defender.core.tier3_input.CHUNK_OVERLAP_CHARS",
+    "ستاكون_ديفيندير_كور_تير_3_ينبوت_JS_WS_CHARS": "stackone_defender.core.tier3_input.JS_WS_CHARS",
+    "ستاكون_ديفيندير_كور_تير_3_ينبوت_MAX_ترافيرسال_DEPTH": "stackone_defender.core.tier3_input.MAX_TRAVERSAL_DEPTH",
+    "ستاكون_ديفيندير_كور_تير_3_ينبوت_MIN_FIELD_CHARS": "stackone_defender.core.tier3_input.MIN_FIELD_CHARS",
+    "ستاكون_ديفيندير_كور_تير_3_ينبوت_افتراضي_MAX_FIELD_اناليسيس_طول": "stackone_defender.core.tier3_input.DEFAULT_MAX_FIELD_ANALYSIS_LENGTH",
+    "ستاكون_ديفيندير_كور_تير_3_ينبوت_افتراضي_MAX_تشونكس": "stackone_defender.core.tier3_input.DEFAULT_MAX_CHUNKS",
+    "ستاكون_ديفيندير_كور_تير_3_ينبوت_سكالار_بودجيت_فراكتيون": "stackone_defender.core.tier3_input.SCALAR_BUDGET_FRACTION",
+    "ستاكون_ديفيندير_كور_سينتينك_كلينير_كونتينت_سانيتيسيد_ماركير": "stackone_defender.core.sentence_cleaner.CONTENT_SANITISED_MARKER",
+    "ستاكون_ديفيندير_وتيلس_ريداكت_JS_WS": "stackone_defender.utils.redact.JS_WS",
+    "ستاكون_ديفيندير_وتيلس_لفس_LFS_بوينتير_MAGIC": "stackone_defender.utils.lfs.LFS_POINTER_MAGIC",
+    "ستاكون_ديفيندير_وتيلس_نص_JS_CF": "stackone_defender.utils.text.JS_CF",
+    "ستاكون_ديفيندير_وتيلس_نص_JS_WS": "stackone_defender.utils.text.JS_WS",
+    "ستاكون_ديفيندير_وتيلس_نص_JS_WS_CHARS": "stackone_defender.utils.text.JS_WS_CHARS",
+}
+
+IMPORT_MODULES = ['stackone_defender', 'stackone_defender.classifiers.onnx_classifier', 'stackone_defender.classifiers.pattern_detector', 'stackone_defender.classifiers.patterns', 'stackone_defender.classifiers.tier2_classifier', 'stackone_defender.classifiers.tier3_llm_provider', 'stackone_defender.classifiers.tier3_openai_compatible', 'stackone_defender.classifiers.tier3_orchestrator', 'stackone_defender.config', 'stackone_defender.core.prompt_defense', 'stackone_defender.core.sentence_cleaner', 'stackone_defender.core.tier3_input', 'stackone_defender.core.tier3_policy', 'stackone_defender.core.tool_result_sanitizer', 'stackone_defender.sanitizers.encoding_detector', 'stackone_defender.sanitizers.leet_normalizer', 'stackone_defender.sanitizers.normalizer', 'stackone_defender.sanitizers.role_stripper', 'stackone_defender.sfe.preprocess', 'stackone_defender.types', 'stackone_defender.utils.boundary', 'stackone_defender.utils.field_detection', 'stackone_defender.utils.lfs', 'stackone_defender.utils.redact', 'stackone_defender.utils.structure', 'stackone_defender.utils.text']
+IMPORT_CHECK = r"(?<![\w.])(?:stackone_defender)\."
+IMPORT_STATEMENT = "import " + ", ".join(IMPORT_MODULES)
+
+STACKONE_DEFENDER_HELP = [
+    "# stackone_defender - مكتبة stackone_defender للغة APL",
+]
+
+_STACKONE_DEFENDER_TOKEN = re.compile(
+    r"(?P<dot>\.)?"
+    r"(?P<word>(?!\d)[\w\u064B-\u065F\u0670]+)"
+    r"(?P<open>\s*\()?"
+)
+
+USER_NAMES = set()
+
+
+def _stackone_defender_replace(match):
+    dot = match.group("dot")
+    word = match.group("word")
+    open_paren = match.group("open")
+    if word in USER_NAMES:
+        return match.group(0)
+    if dot:
+        return match.group(0)
+    if word in STACKONE_DEFENDER_CONSTS:
+        return STACKONE_DEFENDER_CONSTS[word]
+    if word in STACKONE_DEFENDER_FUNCS:
+        return STACKONE_DEFENDER_FUNCS[word] + (open_paren or "")
+    return match.group(0)
+
+
+def STACKONE_DEFENDER_SUBSTITUTE(text):
+    """يترجم كلمات المكتبة في نص واحد ويُرجع المترجم."""
+    if not text:
+        return text
+    return _STACKONE_DEFENDER_TOKEN.sub(_stackone_defender_replace, text)
