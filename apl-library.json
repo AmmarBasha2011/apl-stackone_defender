@@ -1,20 +1,20 @@
 {
-  "name": "stackone_defender",
-  "package": "stackone-defender",
-  "version": "1.0.0",
-  "title": "مكتبة stackone_defender — مكتبة stackone_defender للغة APL للغة APL",
-  "description": "مكتبة stackone_defender للغة APL. كلمات عربية للغة APL تلف حزمة stackone_defender.",
-  "entry": "stackone_defender_funcs.py",
-  "license": "PSF-2.0",
-  "python": ">=3.9",
-  "requires": [
-    "stackone-defender"
-  ],
-  "libraries": [],
-  "keywords": [
-    "apl",
-    "arabic",
-    "stackone_defender"
-  ],
-  "homepage": "https://github.com/AmmarBasha2011/apl-stackone_defender"
+ "name": "stackone_defender",
+ "package": "stackone-defender",
+ "version": "1.0.0",
+ "title": "مكتبة stackone_defender للغة APL",
+ "description": "مكتبة stackone_defender للغة APL. كلمات عربية للغة APL تلف حزمة stackone_defender.",
+ "entry": "stackone_defender_funcs.py",
+ "license": "PSF-2.0",
+ "python": ">=3.9",
+ "requires": [
+  "stackone-defender"
+ ],
+ "libraries": [],
+ "keywords": [
+  "apl",
+  "arabic",
+  "stackone_defender"
+ ],
+ "homepage": "https://github.com/AmmarBasha2011/apl-stackone_defender"
 }
